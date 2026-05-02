@@ -1,0 +1,823 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎵 Reto 30 Días</title>
+<style>
+:root{
+  --primary:#7C3AED;--secondary:#A78BFA;--accent:#F472B6;
+  --bg:#0F0A1E;--card:#1E1435;--card2:#2A1D4E;
+  --border:#2D1F5E;--text:#F3F0FF;--muted:#9CA3AF;
+  --green:#34D399;--yellow:#FBBF24;--today:#F472B6;
+  --red:#F87171;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;padding-bottom:40px;}
+
+header{background:linear-gradient(135deg,#7C3AED,#EC4899);padding:22px 20px 18px;text-align:center;}
+header h1{font-size:1.6rem;font-weight:800;}
+header p{font-size:.85rem;opacity:.85;margin-top:4px;}
+
+.tabs{display:flex;background:var(--card);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex:1;min-width:80px;padding:12px 8px;text-align:center;font-size:.78rem;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:color .2s,border-color .2s;}
+.tab.active{color:var(--secondary);border-bottom-color:var(--primary);}
+
+.section{display:none;max-width:600px;margin:0 auto;padding:16px 12px;}
+.section.active{display:block;}
+
+.prog-hero{background:linear-gradient(135deg,#2A1D4E,#3B1F6E);border-radius:18px;padding:20px;margin-bottom:16px;text-align:center;}
+.prog-big{font-size:3rem;font-weight:900;background:linear-gradient(135deg,#A78BFA,#F472B6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.prog-sub{font-size:.85rem;color:var(--muted);margin-top:4px;}
+.prog-bar-big{height:12px;background:#1E1435;border-radius:99px;overflow:hidden;margin:14px 0 6px;}
+.prog-fill-big{height:100%;background:linear-gradient(90deg,#7C3AED,#EC4899);border-radius:99px;transition:width .5s;}
+.prog-pct{font-size:.8rem;color:var(--secondary);}
+
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;text-align:center;}
+.stat-num{font-size:1.6rem;font-weight:800;margin-bottom:4px;}
+.stat-label{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;}
+.stat-card.green .stat-num{color:var(--green);}
+.stat-card.purple .stat-num{color:var(--secondary);}
+.stat-card.pink .stat-num{color:var(--accent);}
+.stat-card.yellow .stat-num{color:var(--yellow);}
+
+.week-progress{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:16px;}
+.week-progress h4{font-size:.82rem;font-weight:700;color:var(--secondary);margin-bottom:12px;text-transform:uppercase;letter-spacing:.06em;}
+.week-dots{display:flex;gap:6px;flex-wrap:wrap;}
+.week-dot{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;border:1.5px solid var(--border);color:var(--muted);background:var(--card2);}
+.week-dot.done{background:#0D2E22;border-color:var(--green);color:var(--green);}
+.week-dot.today{border-color:var(--today);color:var(--today);}
+.week-dot.future{opacity:.4;}
+
+.streak-bar{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:16px;display:flex;align-items:center;gap:14px;}
+.streak-icon{font-size:2rem;}
+.streak-info h4{font-size:1rem;font-weight:800;}
+.streak-info p{font-size:.78rem;color:var(--muted);margin-top:2px;}
+
+.prog-mini{background:var(--card);padding:10px 16px;display:flex;align-items:center;gap:10px;border-radius:12px;margin-bottom:14px;}
+.prog-mini .bar{flex:1;height:7px;background:#2D1F5E;border-radius:99px;overflow:hidden;}
+.prog-mini .fill{height:100%;background:linear-gradient(90deg,#7C3AED,#EC4899);border-radius:99px;transition:width .4s;}
+.prog-mini span{font-size:.75rem;color:var(--secondary);white-space:nowrap;}
+
+.month-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.month-nav h2{font-size:1.1rem;font-weight:700;}
+.nav-btn{background:var(--card2);border:1px solid var(--border);color:var(--text);width:34px;height:34px;border-radius:50%;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.nav-btn:hover{background:var(--primary);}
+
+.start-row{margin-bottom:12px;font-size:.78rem;color:var(--muted);}
+.start-row input[type=date]{background:var(--card2);border:1px solid var(--border);color:var(--text);padding:4px 10px;border-radius:8px;font-size:.78rem;outline:none;margin-left:6px;}
+
+.dow-row{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:5px;}
+.dow-cell{text-align:center;font-size:.65rem;font-weight:700;color:var(--secondary);padding:3px 0;text-transform:uppercase;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.cal-cell{aspect-ratio:1;background:var(--card);border:1.5px solid var(--border);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.82rem;}
+.cal-cell.empty{background:transparent;border-color:transparent;}
+.cal-cell.challenge{cursor:pointer;border-color:#3D2870;transition:transform .15s,box-shadow .15s;}
+.cal-cell.challenge:hover{transform:scale(1.07);box-shadow:0 4px 16px rgba(124,58,237,.3);border-color:var(--secondary);}
+.cal-cell.done-day{border-color:var(--green);background:#0D2E22;}
+.cal-cell.done-day .day-num{color:var(--green);}
+.cal-cell.today-day{border-color:var(--today);}
+.cal-cell.today-day .day-num{color:var(--today);font-weight:800;}
+.day-num{font-weight:700;font-size:.88rem;line-height:1;}
+.reto-num{font-size:.55rem;color:var(--secondary);margin-top:2px;}
+.cal-cell.done-day .reto-num{color:var(--green);}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--accent);margin-top:2px;}
+.cal-cell.done-day .dot{background:var(--green);}
+
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.section-header h3{font-size:1rem;font-weight:800;}
+.add-btn{background:linear-gradient(135deg,#7C3AED,#EC4899);border:none;border-radius:10px;color:white;font-size:.8rem;font-weight:700;padding:8px 14px;cursor:pointer;}
+.add-btn:hover{opacity:.85;}
+
+.movie-card{background:var(--card);border:1.5px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:12px;}
+.movie-card-header{background:linear-gradient(135deg,#2A1D4E,#3B1F6E);padding:12px 14px;display:flex;align-items:center;gap:8px;}
+.movie-card-header .icon{font-size:1.3rem;}
+.movie-card-header .info{flex:1;}
+.movie-card-header .title{font-weight:800;font-size:.92rem;}
+.movie-card-header .meta{font-size:.72rem;color:var(--muted);margin-top:1px;}
+.movie-card-header .actions{display:flex;gap:6px;}
+.icon-btn{background:rgba(255,255,255,.08);border:none;color:var(--muted);width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:.85rem;display:flex;align-items:center;justify-content:center;}
+.icon-btn:hover{background:rgba(255,255,255,.15);color:var(--text);}
+.icon-btn.del:hover{background:rgba(248,113,113,.2);color:var(--red);}
+.movie-card-body{padding:12px 14px;}
+.movie-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;}
+.tag{font-size:.65rem;background:rgba(124,58,237,.25);color:var(--secondary);padding:2px 8px;border-radius:99px;}
+.movie-desc-text{font-size:.8rem;color:var(--muted);line-height:1.5;margin-bottom:10px;}
+
+/* ─── PLATFORM BUTTONS ─── */
+.movie-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
+.movie-btn{padding:7px 12px;border-radius:9px;border:none;font-size:.75rem;font-weight:700;cursor:pointer;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:opacity .2s,transform .1s;}
+.movie-btn:hover{opacity:.85;transform:scale(1.03);}
+.btn-yt{background:#FF0000;color:white;}
+.btn-imdb{background:#F5C518;color:#000;}
+
+.platform-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px;}
+.platform-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:10px;font-size:.73rem;font-weight:700;text-decoration:none;cursor:pointer;border:none;transition:opacity .2s,transform .1s;white-space:nowrap;}
+.platform-pill:hover{opacity:.85;transform:scale(1.03);}
+.platform-pill svg{flex-shrink:0;}
+
+.pill-spotify{background:#1DB954;color:white;}
+.pill-youtube{background:#FF0000;color:white;}
+.pill-netflix{background:#E50914;color:white;}
+.pill-hbo{background:#5B2D8E;color:white;}
+.pill-disney{background:#113CCF;color:white;}
+.pill-prime{background:#00A8E1;color:white;}
+
+/* Song row media buttons */
+.song-row{display:flex;gap:8px;align-items:center;}
+.song-row .field-input{flex:1;}
+.media-btn{border:none;border-radius:10px;padding:9px 11px;color:white;font-size:1rem;cursor:pointer;text-decoration:none;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:opacity .2s;}
+.media-btn:hover{opacity:.82;}
+.media-btn.spotify{background:#1DB954;}
+.media-btn.yt{background:#FF0000;}
+
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted);font-size:.88rem;}
+.empty-state .big{font-size:2.5rem;margin-bottom:10px;}
+
+.disc-tabs{display:flex;gap:8px;margin-bottom:14px;}
+.disc-tab{flex:1;padding:9px;border-radius:10px;border:1.5px solid var(--border);background:var(--card2);color:var(--muted);font-size:.8rem;font-weight:700;cursor:pointer;text-align:center;}
+.disc-tab.active{border-color:var(--primary);color:var(--secondary);background:rgba(124,58,237,.15);}
+
+.disc-list{display:flex;flex-direction:column;gap:10px;}
+.disc-item{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:14px;display:flex;gap:12px;align-items:flex-start;}
+.disc-item .disc-icon{font-size:1.4rem;flex-shrink:0;margin-top:2px;}
+.disc-item .disc-content{flex:1;min-width:0;}
+.disc-item .disc-title{font-weight:700;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.disc-item .disc-meta{font-size:.75rem;color:var(--muted);margin-top:2px;}
+.disc-item .disc-note{font-size:.78rem;color:var(--text);margin-top:6px;opacity:.8;}
+.disc-item .disc-actions{display:flex;gap:5px;flex-shrink:0;}
+.week-badge{font-size:.65rem;background:rgba(167,139,250,.2);color:var(--secondary);padding:2px 8px;border-radius:99px;margin-top:4px;display:inline-block;}
+
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:200;align-items:flex-end;justify-content:center;}
+.overlay.open{display:flex;}
+.sheet{background:var(--card);border-radius:22px 22px 0 0;padding:0 0 34px;width:100%;max-width:600px;max-height:94vh;overflow-y:auto;animation:slideUp .25s ease;}
+@keyframes slideUp{from{transform:translateY(60px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.sheet-handle{width:40px;height:4px;background:#3D2870;border-radius:99px;margin:12px auto 0;}
+.sheet-top{background:linear-gradient(135deg,#2A1D4E,#3B1F6E);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;margin-top:10px;}
+.sheet-top-title{font-weight:800;font-size:.95rem;}
+.close-btn{background:none;border:none;color:var(--muted);font-size:1.5rem;cursor:pointer;line-height:1;}
+.sheet-body{padding:18px 18px 0;}
+
+.field-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--secondary);margin-bottom:5px;margin-top:14px;}
+.field-label:first-child{margin-top:0;}
+.field-input{width:100%;background:var(--card2);border:1px solid #3D2870;border-radius:10px;padding:9px 12px;color:var(--text);font-size:.88rem;resize:none;outline:none;transition:border-color .2s;font-family:inherit;}
+.field-input:focus{border-color:var(--secondary);}
+.field-input::placeholder{color:#5B4D8A;}
+textarea.field-input{min-height:52px;}
+select.field-input{cursor:pointer;}
+
+.checks{display:flex;gap:14px;margin-top:14px;flex-wrap:wrap;}
+.check-item{display:flex;align-items:center;gap:6px;font-size:.83rem;color:var(--muted);cursor:pointer;user-select:none;}
+.check-item input{accent-color:var(--primary);width:15px;height:15px;}
+.check-item.on{color:var(--green);}
+
+.save-btn{width:100%;margin-top:18px;padding:12px;border:none;border-radius:13px;background:linear-gradient(135deg,#7C3AED,#EC4899);color:white;font-weight:700;font-size:.9rem;cursor:pointer;}
+.save-btn:hover{opacity:.85;}
+.save-btn.done-mode{background:linear-gradient(135deg,#065F46,#047857);}
+
+.streaming-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;}
+.streaming-field label{font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:flex;align-items:center;gap:5px;margin-bottom:4px;}
+.streaming-field label svg{flex-shrink:0;}
+
+.celebrate{display:none;position:fixed;inset:0;z-index:300;align-items:center;justify-content:center;background:rgba(0,0,0,.85);}
+.celebrate.open{display:flex;}
+.celebrate-box{background:var(--card);border-radius:20px;padding:30px;text-align:center;border:1.5px solid var(--primary);max-width:300px;width:90%;}
+.celebrate-box h2{font-size:2rem;margin-bottom:8px;}
+.celebrate-box p{color:var(--muted);margin-bottom:18px;font-size:.88rem;}
+.celebrate-box button{background:linear-gradient(135deg,#7C3AED,#EC4899);border:none;border-radius:11px;padding:11px 26px;color:white;font-weight:700;cursor:pointer;}
+
+@media(max-width:380px){.day-num{font-size:.76rem;}.reto-num{font-size:.5rem;}.streaming-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎵 Reto 30 Días</h1>
+  <p>Vocabulario · Música · Películas · Tu progreso 🚀</p>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('progress')">📊 Progreso</div>
+  <div class="tab" onclick="switchTab('calendar')">📅 Calendario</div>
+  <div class="tab" onclick="switchTab('movies')">🎬 Películas</div>
+  <div class="tab" onclick="switchTab('discoveries')">✨ Descubrimientos</div>
+</div>
+
+<!-- PROGRESO -->
+<div class="section active" id="tab-progress">
+  <div class="prog-hero">
+    <div class="prog-big" id="pctBig">0%</div>
+    <div class="prog-sub">de tu reto completado</div>
+    <div class="prog-bar-big"><div class="prog-fill-big" id="progFillBig" style="width:0%"></div></div>
+    <div class="prog-pct" id="progPct">0 de 30 días completados</div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card green"><div class="stat-num" id="sDone">0</div><div class="stat-label">✅ Días completados</div></div>
+    <div class="stat-card purple"><div class="stat-num" id="sRemain">30</div><div class="stat-label">⏳ Días restantes</div></div>
+    <div class="stat-card pink"><div class="stat-num" id="sWords">0</div><div class="stat-label">📝 Palabras aprendidas</div></div>
+    <div class="stat-card yellow"><div class="stat-num" id="sSongs">0</div><div class="stat-label">🎵 Canciones + descubs.</div></div>
+  </div>
+  <div class="streak-bar">
+    <div class="streak-icon">🔥</div>
+    <div class="streak-info">
+      <h4 id="streakNum">0 días seguidos</h4>
+      <p id="streakMsg">¡Completa un día para empezar tu racha!</p>
+    </div>
+  </div>
+  <div class="week-progress">
+    <h4>📆 Los 30 días del reto</h4>
+    <div class="week-dots" id="weekDots"></div>
+  </div>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;">
+    <h4 style="font-size:.82rem;font-weight:700;color:var(--secondary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px;">🎬 Películas · 🎵 Descubrimientos</h4>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+      <div style="text-align:center;background:var(--card2);border-radius:10px;padding:12px;"><div style="font-size:1.4rem;font-weight:800;color:var(--accent)" id="sMovies">0</div><div style="font-size:.68rem;color:var(--muted);margin-top:3px;">Películas guardadas</div></div>
+      <div style="text-align:center;background:var(--card2);border-radius:10px;padding:12px;"><div style="font-size:1.4rem;font-weight:800;color:var(--green)" id="sDiscSongs">0</div><div style="font-size:.68rem;color:var(--muted);margin-top:3px;">Canciones extra</div></div>
+      <div style="text-align:center;background:var(--card2);border-radius:10px;padding:12px;"><div style="font-size:1.4rem;font-weight:800;color:var(--yellow)" id="sDiscMovies">0</div><div style="font-size:.68rem;color:var(--muted);margin-top:3px;">Películas extra</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- CALENDARIO -->
+<div class="section" id="tab-calendar">
+  <div class="prog-mini">
+    <div class="bar"><div class="fill" id="progFillMini" style="width:0%"></div></div>
+    <span id="progTextMini">0 / 30 días</span>
+  </div>
+  <div class="month-nav">
+    <button class="nav-btn" id="prevBtn">‹</button>
+    <h2 id="monthTitle"></h2>
+    <button class="nav-btn" id="nextBtn">›</button>
+  </div>
+  <div class="start-row">
+    <label>📅 Inicio del reto: <input type="date" id="startDate"></label>
+  </div>
+  <div class="dow-row">
+    <div class="dow-cell">Lun</div><div class="dow-cell">Mar</div><div class="dow-cell">Mié</div>
+    <div class="dow-cell">Jue</div><div class="dow-cell">Vie</div><div class="dow-cell">Sáb</div><div class="dow-cell">Dom</div>
+  </div>
+  <div class="cal-grid" id="calGrid"></div>
+</div>
+
+<!-- PELÍCULAS -->
+<div class="section" id="tab-movies">
+  <div class="section-header">
+    <h3>🎬 Mis películas del mes</h3>
+    <button class="add-btn" onclick="openMovieSheet()">+ Agregar</button>
+  </div>
+  <div id="movieList"></div>
+</div>
+
+<!-- DESCUBRIMIENTOS -->
+<div class="section" id="tab-discoveries">
+  <div class="section-header">
+    <h3>✨ Mis descubrimientos</h3>
+    <button class="add-btn" onclick="openDiscSheet()">+ Agregar</button>
+  </div>
+  <div class="disc-tabs">
+    <div class="disc-tab active" onclick="switchDisc('all')" id="dtAll">🌟 Todo</div>
+    <div class="disc-tab" onclick="switchDisc('song')" id="dtSong">🎵 Canciones</div>
+    <div class="disc-tab" onclick="switchDisc('movie')" id="dtMovie">🎬 Películas</div>
+  </div>
+  <div class="disc-list" id="discList"></div>
+</div>
+
+<!-- DAY SHEET -->
+<div class="overlay" id="dayOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-top">
+      <span class="sheet-top-title" id="sheetTitle">Día 1</span>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-size:.72rem;background:rgba(124,58,237,.4);padding:3px 10px;border-radius:99px;color:var(--secondary);" id="sheetBadge">⏳ Pendiente</span>
+        <button class="close-btn" onclick="closeSheet('dayOverlay')">×</button>
+      </div>
+    </div>
+    <div class="sheet-body">
+      <div class="field-label">📝 Palabra del día</div>
+      <input class="field-input" type="text" id="fWord" placeholder="ej. Serenity">
+      <div class="field-label">💡 Significado</div>
+      <textarea class="field-input" id="fMeaning" placeholder="Escribe el significado…"></textarea>
+      <div class="field-label">✍️ Oración de ejemplo</div>
+      <textarea class="field-input" id="fSentence" placeholder="Usa la palabra en una oración…"></textarea>
+      <div class="field-label">🎵 Canción del día</div>
+      <div class="song-row">
+        <input class="field-input" type="text" id="fSong" placeholder="Artista — Canción">
+        <a class="media-btn spotify" id="spotLink" href="#" target="_blank" title="Buscar en Spotify">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+        </a>
+        <a class="media-btn yt" id="ytLink" href="#" target="_blank" title="Buscar en YouTube">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M23.5 6.2a3.01 3.01 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3.01 3.01 0 0 0 .5 6.2 31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .5 5.8 3.01 3.01 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3.01 3.01 0 0 0 2.1-2.1A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.5-5.8zM9.7 15.5V8.5l6.3 3.5-6.3 3.5z"/></svg>
+        </a>
+      </div>
+      <div class="checks">
+        <label class="check-item" id="chkL"><input type="checkbox" id="cbL"> ☐ Escuchada</label>
+        <label class="check-item" id="chkP"><input type="checkbox" id="cbP"> ☐ Practicada</label>
+      </div>
+      <button class="save-btn" id="dayDoneBtn" onclick="toggleDone()">🎯 Marcar como completado</button>
+    </div>
+  </div>
+</div>
+
+<!-- MOVIE SHEET -->
+<div class="overlay" id="movieOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-top">
+      <span class="sheet-top-title" id="movieSheetTitle">🎬 Agregar película</span>
+      <button class="close-btn" onclick="closeSheet('movieOverlay')">×</button>
+    </div>
+    <div class="sheet-body">
+      <div class="field-label">🎬 Título de la película</div>
+      <input class="field-input" type="text" id="mTitle" placeholder="ej. The Pursuit of Happyness">
+      <div class="field-label">📅 Año y director / actores</div>
+      <input class="field-input" type="text" id="mYear" placeholder="ej. 2006 · Will Smith">
+      <div class="field-label">🗂 Géneros (separados por coma)</div>
+      <input class="field-input" type="text" id="mTags" placeholder="ej. Drama, Inspiración, Historia real">
+      <div class="field-label">📝 Descripción breve</div>
+      <textarea class="field-input" id="mDesc" placeholder="¿De qué trata? ¿Por qué la recomiendas?"></textarea>
+
+      <div class="field-label">▶️ Trailer en YouTube</div>
+      <input class="field-input" type="url" id="mYT" placeholder="https://youtube.com/watch?v=...">
+      <div class="field-label">⭐ IMDb (opcional)</div>
+      <input class="field-input" type="url" id="mIMDB" placeholder="https://imdb.com/title/...">
+
+      <div class="field-label" style="margin-top:18px;font-size:.75rem;color:var(--accent);">📺 DISPONIBLE EN STREAMING</div>
+      <div class="streaming-grid">
+        <div class="streaming-field">
+          <label>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="#E50914"><path d="M5.398 0v.006c3.028 8.556 5.37 15.175 8.348 23.596 2.344.058 4.85.398 4.854.398-2.8-7.924-5.923-16.747-8.487-24zm8.489 0v9.63L18.6 22.951c-.043-7.86-.004-15.913.002-22.95zM5.398 1.05V24c1.932-.51 3.805-.676 5.946-.455V1.05z"/></svg>
+            Netflix
+          </label>
+          <input class="field-input" type="url" id="mNetflix" placeholder="https://netflix.com/...">
+        </div>
+        <div class="streaming-field">
+          <label>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="#5B2D8E"><rect width="24" height="24" rx="4"/><text x="2" y="17" font-size="10" font-weight="900" fill="white" font-family="Arial">HBO</text></svg>
+            HBO / Max
+          </label>
+          <input class="field-input" type="url" id="mHBO" placeholder="https://max.com/...">
+        </div>
+        <div class="streaming-field">
+          <label>
+            <svg width="13" height="13" viewBox="0 0 24 24"><rect width="24" height="24" rx="4" fill="#113CCF"/><text x="1" y="16" font-size="7.5" font-weight="900" fill="white" font-family="Arial">Disney+</text></svg>
+            Disney+
+          </label>
+          <input class="field-input" type="url" id="mDisney" placeholder="https://disneyplus.com/...">
+        </div>
+        <div class="streaming-field">
+          <label>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="#00A8E1"><path d="M.045 10.294c0 2.006.97 3.608 3.083 3.608 1.137 0 2.005-.336 2.676-.869l-.47-.938c-.47.402-1.07.67-1.807.67-1.272 0-1.875-.937-1.875-2.471 0-1.54.57-2.544 1.875-2.544.603 0 1.138.2 1.608.536l.47-.937c-.67-.47-1.407-.804-2.41-.804C1.05 6.545.045 8.288.045 10.294zm6.352 3.474h1.137V8.221h1.607V7.15H4.79v1.071h1.607v5.547zm6.417-5.614c-.87 0-1.472.47-1.808 1.072V7.15h-1.137v6.618h1.137v-3.407c0-1.07.536-1.673 1.34-1.673.87 0 1.204.536 1.204 1.54v3.54h1.138v-3.674c0-1.607-.737-2.94-1.874-2.94zm5.08 0c-1.607 0-2.677 1.205-2.677 3.076 0 1.94 1.07 2.944 2.677 2.944 1.607 0 2.677-1.003 2.677-2.944 0-1.871-1.07-3.076-2.677-3.076zm0 1.004c.87 0 1.473.804 1.473 2.072 0 1.27-.603 1.94-1.473 1.94-.87 0-1.473-.67-1.473-1.94 0-1.268.603-2.072 1.473-2.072zm5.749-1.004c-.87 0-1.54.335-2.006.803l.47.804c.335-.334.804-.603 1.34-.603.736 0 1.138.402 1.138 1.004v.2c-.335-.133-.737-.2-1.138-.2-1.272 0-2.073.603-2.073 1.674 0 1.003.67 1.607 1.74 1.607.67 0 1.205-.268 1.54-.737v.603h1.07v-3.08c0-1.34-.803-2.075-2.08-2.075zm.87 3.876c-.268.402-.67.603-1.205.603-.603 0-.937-.268-.937-.737 0-.536.402-.87 1.138-.87.335 0 .67.067 1.004.2v.804z"/></svg>
+            Prime Video
+          </label>
+          <input class="field-input" type="url" id="mPrime" placeholder="https://primevideo.com/...">
+        </div>
+      </div>
+
+      <div class="field-label" style="margin-top:16px;">📆 Mes asignado</div>
+      <select class="field-input" id="mMonth">
+        <option value="">Sin mes específico</option>
+        <option>Enero</option><option>Febrero</option><option>Marzo</option>
+        <option>Abril</option><option>Mayo</option><option>Junio</option>
+        <option>Julio</option><option>Agosto</option><option>Septiembre</option>
+        <option>Octubre</option><option>Noviembre</option><option>Diciembre</option>
+      </select>
+      <button class="save-btn" onclick="saveMovie()">💾 Guardar película</button>
+    </div>
+  </div>
+</div>
+
+<!-- DISC SHEET -->
+<div class="overlay" id="discOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-top">
+      <span class="sheet-top-title" id="discSheetTitle">✨ Nuevo descubrimiento</span>
+      <button class="close-btn" onclick="closeSheet('discOverlay')">×</button>
+    </div>
+    <div class="sheet-body">
+      <div class="field-label">¿Qué tipo?</div>
+      <select class="field-input" id="dType" onchange="toggleDiscType()">
+        <option value="song">🎵 Canción</option>
+        <option value="movie">🎬 Película</option>
+      </select>
+      <div class="field-label">Título</div>
+      <input class="field-input" type="text" id="dTitle" placeholder="Nombre de la canción o película">
+      <div class="field-label" id="dArtistLabel">Artista / Álbum</div>
+      <input class="field-input" type="text" id="dArtist" placeholder="ej. Coldplay — Yellow">
+      <div class="field-label">Semana del reto</div>
+      <select class="field-input" id="dWeek">
+        <option value="Semana 1">Semana 1</option>
+        <option value="Semana 2">Semana 2</option>
+        <option value="Semana 3">Semana 3</option>
+        <option value="Semana 4">Semana 4</option>
+      </select>
+      <div class="field-label">📝 Nota personal</div>
+      <textarea class="field-input" id="dNote" placeholder="Escribe lo que quieras recordar…"></textarea>
+      <div class="field-label">Plataforma</div>
+      <select class="field-input" id="dPlatform" onchange="updateDiscLinkPlaceholder()"></select>
+      <div class="field-label" style="margin-top:10px;">🔗 Link directo</div>
+      <input class="field-input" type="url" id="dLink" placeholder="https://...">
+      <button class="save-btn" onclick="saveDisc()">💾 Guardar descubrimiento</button>
+    </div>
+  </div>
+</div>
+
+<!-- CELEBRATE -->
+<div class="celebrate" id="celebrate">
+  <div class="celebrate-box">
+    <h2>🎉</h2>
+    <p>¡Completaste el día! Sigue así, vas increíble 💪</p>
+    <button onclick="document.getElementById('celebrate').classList.remove('open')">¡Vamos!</button>
+  </div>
+</div>
+
+<script>
+// ══ SVG LOGOS ══════════════════════════════════════════════
+const SVG = {
+  spotify: `<svg width="15" height="15" viewBox="0 0 24 24" fill="white"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>`,
+  youtube: `<svg width="15" height="15" viewBox="0 0 24 24" fill="white"><path d="M23.5 6.2a3.01 3.01 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3.01 3.01 0 0 0 .5 6.2 31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .5 5.8 3.01 3.01 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3.01 3.01 0 0 0 2.1-2.1A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.5-5.8zM9.7 15.5V8.5l6.3 3.5-6.3 3.5z"/></svg>`,
+  netflix: `<svg width="15" height="15" viewBox="0 0 24 24" fill="white"><path d="M5.398 0v.006c3.028 8.556 5.37 15.175 8.348 23.596 2.344.058 4.85.398 4.854.398-2.8-7.924-5.923-16.747-8.487-24zm8.489 0v9.63L18.6 22.951c-.043-7.86-.004-15.913.002-22.95zM5.398 1.05V24c1.932-.51 3.805-.676 5.946-.455V1.05z"/></svg>`,
+  hbo:     `<svg width="15" height="15" viewBox="0 0 36 16"><text x="0" y="13" font-size="14" font-weight="900" fill="white" font-family="Arial,sans-serif">HBO</text></svg>`,
+  disney:  `<svg width="15" height="15" viewBox="0 0 50 16"><text x="0" y="13" font-size="11" font-weight="900" fill="white" font-family="Arial,sans-serif">Disney+</text></svg>`,
+  prime:   `<svg width="15" height="15" viewBox="0 0 24 24" fill="white"><path d="M.045 10.294c0 2.006.97 3.608 3.083 3.608 1.137 0 2.005-.336 2.676-.869l-.47-.938c-.47.402-1.07.67-1.807.67-1.272 0-1.875-.937-1.875-2.471 0-1.54.57-2.544 1.875-2.544.603 0 1.138.2 1.608.536l.47-.937c-.67-.47-1.407-.804-2.41-.804C1.05 6.545.045 8.288.045 10.294zm6.352 3.474h1.137V8.221h1.607V7.15H4.79v1.071h1.607v5.547zm6.417-5.614c-.87 0-1.472.47-1.808 1.072V7.15h-1.137v6.618h1.137v-3.407c0-1.07.536-1.673 1.34-1.673.87 0 1.204.536 1.204 1.54v3.54h1.138v-3.674c0-1.607-.737-2.94-1.874-2.94zm5.08 0c-1.607 0-2.677 1.205-2.677 3.076 0 1.94 1.07 2.944 2.677 2.944 1.607 0 2.677-1.003 2.677-2.944 0-1.871-1.07-3.076-2.677-3.076zm0 1.004c.87 0 1.473.804 1.473 2.072 0 1.27-.603 1.94-1.473 1.94-.87 0-1.473-.67-1.473-1.94 0-1.268.603-2.072 1.473-2.072zm5.749-1.004c-.87 0-1.54.335-2.006.803l.47.804c.335-.334.804-.603 1.34-.603.736 0 1.138.402 1.138 1.004v.2c-.335-.133-.737-.2-1.138-.2-1.272 0-2.073.603-2.073 1.674 0 1.003.67 1.607 1.74 1.607.67 0 1.205-.268 1.54-.737v.603h1.07v-3.08c0-1.34-.803-2.075-2.08-2.075zm.87 3.876c-.268.402-.67.603-1.205.603-.603 0-.937-.268-.937-.737 0-.536.402-.87 1.138-.87.335 0 .67.067 1.004.2v.804z"/></svg>`
+};
+
+const PLATFORM_CONFIG = {
+  spotify: { label:'Spotify',     cls:'pill-spotify', svg: SVG.spotify },
+  youtube: { label:'YouTube',     cls:'pill-youtube', svg: SVG.youtube },
+  netflix: { label:'Netflix',     cls:'pill-netflix', svg: SVG.netflix },
+  hbo:     { label:'HBO',         cls:'pill-hbo',     svg: SVG.hbo     },
+  disney:  { label:'Disney+',     cls:'pill-disney',  svg: SVG.disney  },
+  prime:   { label:'Prime',       cls:'pill-prime',   svg: SVG.prime   }
+};
+
+// ══ STORAGE ══════════════════════════════════════════════
+function load(k){try{return JSON.parse(localStorage.getItem(k));}catch{return null;}}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v));}
+
+const reto   = load('reto30v3')    || {};
+const movies = load('reto30movies') || [];
+const discs  = load('reto30discs')  || [];
+
+// ══ TABS ══════════════════════════════════════════════════
+function switchTab(id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  const idx={progress:0,calendar:1,movies:2,discoveries:3}[id];
+  document.querySelectorAll('.tab')[idx].classList.add('active');
+  document.getElementById('tab-'+id).classList.add('active');
+  if(id==='progress') renderProgress();
+  if(id==='calendar') renderCal();
+  if(id==='movies')   renderMovies();
+  if(id==='discoveries') renderDiscs();
+}
+
+// ══ HELPERS ════════════════════════════════════════════════
+function toYMD(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function isSame(a,b){return toYMD(a)===toYMD(b);}
+const today=new Date(); today.setHours(0,0,0,0);
+const MONTHS=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+let startDate=(()=>{const s=load('reto30start');if(s){const d=new Date(s+'T00:00:00');d.setHours(0,0,0,0);return d;}return new Date(today);})();
+let viewYear=today.getFullYear(),viewMonth=today.getMonth();
+let currentDay=null,editMovieIdx=null,editDiscIdx=null;
+function retoDay(dt){const diff=Math.round((dt-startDate)/86400000);return(diff>=0&&diff<30)?diff+1:null;}
+
+// ══ PROGRESS ══════════════════════════════════════════════
+function renderProgress(){
+  const done=Object.values(reto).filter(d=>d.done).length;
+  const words=Object.values(reto).filter(d=>d.word&&d.word.trim()).length;
+  const songs=Object.values(reto).filter(d=>d.song&&d.song.trim()).length+discs.filter(d=>d.type==='song').length;
+  const pct=Math.round((done/30)*100);
+  document.getElementById('pctBig').textContent=pct+'%';
+  document.getElementById('progFillBig').style.width=pct+'%';
+  document.getElementById('progPct').textContent=`${done} de 30 días completados`;
+  document.getElementById('sDone').textContent=done;
+  document.getElementById('sRemain').textContent=30-done;
+  document.getElementById('sWords').textContent=words;
+  document.getElementById('sSongs').textContent=songs;
+  document.getElementById('sMovies').textContent=movies.length;
+  document.getElementById('sDiscSongs').textContent=discs.filter(d=>d.type==='song').length;
+  document.getElementById('sDiscMovies').textContent=discs.filter(d=>d.type==='movie').length;
+  let streak=0;
+  for(let i=1;i<=30;i++){if(reto[`d${i}`]?.done) streak++; else break;}
+  document.getElementById('streakNum').textContent=`🔥 ${streak} días seguidos`;
+  document.getElementById('streakMsg').textContent=streak>0?'¡Increíble! No pares ahora 💪':'¡Completa un día para empezar tu racha!';
+  const dots=document.getElementById('weekDots');
+  dots.innerHTML='';
+  for(let i=1;i<=30;i++){
+    const dayDate=new Date(startDate.getTime()+(i-1)*86400000);
+    const isDone=!!reto[`d${i}`]?.done;
+    const isToday=isSame(dayDate,today);
+    const isFuture=dayDate>today;
+    const el=document.createElement('div');
+    el.className='week-dot'+(isDone?' done':isToday?' today':isFuture?' future':'');
+    el.textContent=i;
+    dots.appendChild(el);
+  }
+}
+
+// ══ CALENDAR ══════════════════════════════════════════════
+document.getElementById('startDate').value=toYMD(startDate);
+document.getElementById('startDate').addEventListener('change',function(){
+  startDate=new Date(this.value+'T00:00:00');startDate.setHours(0,0,0,0);
+  save('reto30start',toYMD(startDate));renderCal();
+});
+document.getElementById('prevBtn').onclick=()=>{viewMonth--;if(viewMonth<0){viewMonth=11;viewYear--;}renderCal();};
+document.getElementById('nextBtn').onclick=()=>{viewMonth++;if(viewMonth>11){viewMonth=0;viewYear++;}renderCal();};
+function renderCal(){
+  const done=Object.values(reto).filter(d=>d.done).length;
+  const pct=Math.round((done/30)*100);
+  document.getElementById('progFillMini').style.width=pct+'%';
+  document.getElementById('progTextMini').textContent=`${done} / 30 días`;
+  document.getElementById('monthTitle').textContent=MONTHS[viewMonth]+' '+viewYear;
+  const grid=document.getElementById('calGrid');
+  grid.innerHTML='';
+  const first=new Date(viewYear,viewMonth,1);
+  const offset=(first.getDay()+6)%7;
+  for(let i=0;i<offset;i++){const e=document.createElement('div');e.className='cal-cell empty';grid.appendChild(e);}
+  const dim=new Date(viewYear,viewMonth+1,0).getDate();
+  for(let d=1;d<=dim;d++){
+    const dt=new Date(viewYear,viewMonth,d);
+    const rDay=retoDay(dt);
+    const isToday=isSame(dt,today);
+    const isDone=rDay&&reto[`d${rDay}`]?.done;
+    const hasData=rDay&&(reto[`d${rDay}`]?.word||reto[`d${rDay}`]?.song);
+    const el=document.createElement('div');
+    let cls='cal-cell';
+    if(rDay)cls+=' challenge';
+    if(isDone)cls+=' done-day';
+    if(isToday)cls+=' today-day';
+    el.className=cls;
+    el.innerHTML=`<span class="day-num">${d}</span>${rDay?`<span class="reto-num">Día ${rDay}</span>`:''}${(rDay&&hasData)?'<div class="dot"></div>':''}`;
+    if(rDay)el.addEventListener('click',()=>openDay(rDay,dt));
+    grid.appendChild(el);
+  }
+}
+
+// ══ DAY SHEET ═════════════════════════════════════════════
+function openDay(rDay,dt){
+  currentDay=rDay;
+  const d=reto[`d${rDay}`]||{};
+  const label=dt.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+  document.getElementById('sheetTitle').textContent=`📅 Día ${rDay} — ${label}`;
+  const badge=document.getElementById('sheetBadge');
+  badge.textContent=d.done?'✅ Completado':'⏳ Pendiente';
+  badge.style.background=d.done?'rgba(52,211,153,.2)':'rgba(124,58,237,.4)';
+  badge.style.color=d.done?'var(--green)':'var(--secondary)';
+  document.getElementById('fWord').value=d.word||'';
+  document.getElementById('fMeaning').value=d.meaning||'';
+  document.getElementById('fSentence').value=d.sentence||'';
+  document.getElementById('fSong').value=d.song||'';
+  updateSpot();
+  document.getElementById('cbL').checked=!!d.listened;
+  document.getElementById('cbP').checked=!!d.practiced;
+  document.getElementById('chkL').className='check-item'+(d.listened?' on':'');
+  document.getElementById('chkP').className='check-item'+(d.practiced?' on':'');
+  const btn=document.getElementById('dayDoneBtn');
+  btn.textContent=d.done?'✅ ¡Día completado!':'🎯 Marcar como completado';
+  btn.className='save-btn'+(d.done?' done-mode':'');
+  document.getElementById('dayOverlay').classList.add('open');
+}
+['fWord','fMeaning','fSentence','fSong'].forEach(id=>document.getElementById(id).addEventListener('input',autoSave));
+document.getElementById('fSong').addEventListener('input',updateSpot);
+document.getElementById('cbL').addEventListener('change',function(){document.getElementById('chkL').className='check-item'+(this.checked?' on':'');autoSave();});
+document.getElementById('cbP').addEventListener('change',function(){document.getElementById('chkP').className='check-item'+(this.checked?' on':'');autoSave();});
+function updateSpot(){
+  const v=document.getElementById('fSong').value.trim();
+  document.getElementById('spotLink').href=v?'https://open.spotify.com/search/'+encodeURIComponent(v):'#';
+  document.getElementById('ytLink').href=v?'https://www.youtube.com/results?search_query='+encodeURIComponent(v):'#';
+}
+function autoSave(){
+  if(!currentDay)return;
+  const key=`d${currentDay}`;
+  if(!reto[key])reto[key]={};
+  reto[key].word=document.getElementById('fWord').value;
+  reto[key].meaning=document.getElementById('fMeaning').value;
+  reto[key].sentence=document.getElementById('fSentence').value;
+  reto[key].song=document.getElementById('fSong').value;
+  reto[key].listened=document.getElementById('cbL').checked;
+  reto[key].practiced=document.getElementById('cbP').checked;
+  save('reto30v3',reto);
+}
+function toggleDone(){
+  if(!currentDay)return;
+  autoSave();
+  const key=`d${currentDay}`;
+  if(!reto[key])reto[key]={};
+  reto[key].done=!reto[key].done;
+  save('reto30v3',reto);
+  const badge=document.getElementById('sheetBadge');
+  const done=reto[key].done;
+  badge.textContent=done?'✅ Completado':'⏳ Pendiente';
+  badge.style.background=done?'rgba(52,211,153,.2)':'rgba(124,58,237,.4)';
+  badge.style.color=done?'var(--green)':'var(--secondary)';
+  const btn=document.getElementById('dayDoneBtn');
+  btn.textContent=done?'✅ ¡Día completado!':'🎯 Marcar como completado';
+  btn.className='save-btn'+(done?' done-mode':'');
+  if(done)document.getElementById('celebrate').classList.add('open');
+}
+
+// ══ MOVIES ════════════════════════════════════════════════
+function openMovieSheet(idx=null){
+  editMovieIdx=idx;
+  const m=idx!==null?movies[idx]:{};
+  document.getElementById('movieSheetTitle').textContent=idx!==null?'✏️ Editar película':'🎬 Agregar película';
+  ['mTitle','mYear','mTags','mYT','mIMDB','mNetflix','mHBO','mDisney','mPrime'].forEach(id=>{
+    const field=document.getElementById(id);
+    if(id==='mTags') field.value=(m.tags||[]).join(', ');
+    else field.value=m[id.replace('m','').toLowerCase()]||'';
+  });
+  document.getElementById('mTitle').value=m.title||'';
+  document.getElementById('mYear').value=m.year||'';
+  document.getElementById('mTags').value=(m.tags||[]).join(', ');
+  document.getElementById('mDesc').value=m.desc||'';
+  document.getElementById('mYT').value=m.yt||'';
+  document.getElementById('mIMDB').value=m.imdb||'';
+  document.getElementById('mNetflix').value=m.netflix||'';
+  document.getElementById('mHBO').value=m.hbo||'';
+  document.getElementById('mDisney').value=m.disney||'';
+  document.getElementById('mPrime').value=m.prime||'';
+  document.getElementById('mMonth').value=m.month||'';
+  document.getElementById('movieOverlay').classList.add('open');
+}
+function saveMovie(){
+  const m={
+    title:document.getElementById('mTitle').value.trim(),
+    year:document.getElementById('mYear').value.trim(),
+    tags:document.getElementById('mTags').value.split(',').map(t=>t.trim()).filter(Boolean),
+    desc:document.getElementById('mDesc').value.trim(),
+    yt:document.getElementById('mYT').value.trim(),
+    imdb:document.getElementById('mIMDB').value.trim(),
+    netflix:document.getElementById('mNetflix').value.trim(),
+    hbo:document.getElementById('mHBO').value.trim(),
+    disney:document.getElementById('mDisney').value.trim(),
+    prime:document.getElementById('mPrime').value.trim(),
+    month:document.getElementById('mMonth').value
+  };
+  if(!m.title){alert('Por favor escribe el título.');return;}
+  if(editMovieIdx!==null) movies[editMovieIdx]=m;
+  else movies.push(m);
+  save('reto30movies',movies);
+  closeSheet('movieOverlay');
+  renderMovies();
+}
+function deleteMovie(idx){
+  if(!confirm('¿Eliminar esta película?'))return;
+  movies.splice(idx,1);save('reto30movies',movies);renderMovies();
+}
+
+function makePill(url, key){
+  if(!url) return '';
+  const p = PLATFORM_CONFIG[key];
+  return `<a class="platform-pill ${p.cls}" href="${url}" target="_blank">${p.svg} ${p.label}</a>`;
+}
+
+function renderMovies(){
+  const el=document.getElementById('movieList');
+  if(!movies.length){
+    el.innerHTML=`<div class="empty-state"><div class="big">🎬</div><p>Aún no tienes películas guardadas.<br>¡Toca <b>+ Agregar</b> para añadir la primera!</p></div>`;
+    return;
+  }
+  el.innerHTML=movies.map((m,i)=>{
+    const streamingPills = [
+      makePill(m.netflix,'netflix'),
+      makePill(m.hbo,'hbo'),
+      makePill(m.disney,'disney'),
+      makePill(m.prime,'prime')
+    ].filter(Boolean).join('');
+    const ytBtn = m.yt ? `<a class="movie-btn btn-yt" href="${m.yt}" target="_blank">${SVG.youtube} Trailer</a>` : '';
+    const imdbBtn = m.imdb ? `<a class="movie-btn btn-imdb" href="${m.imdb}" target="_blank">⭐ IMDb</a>` : '';
+    return `
+    <div class="movie-card">
+      <div class="movie-card-header">
+        <span class="icon">🎬</span>
+        <div class="info">
+          <div class="title">${m.title}</div>
+          <div class="meta">${m.year||''}${m.month?' · '+m.month:''}</div>
+        </div>
+        <div class="actions">
+          <button class="icon-btn" onclick="openMovieSheet(${i})">✏️</button>
+          <button class="icon-btn del" onclick="deleteMovie(${i})">🗑</button>
+        </div>
+      </div>
+      <div class="movie-card-body">
+        ${m.tags&&m.tags.length?`<div class="movie-tags">${m.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>`:''}
+        ${m.desc?`<div class="movie-desc-text">${m.desc}</div>`:''}
+        ${(ytBtn||imdbBtn)?`<div class="movie-btns">${ytBtn}${imdbBtn}</div>`:''}
+        ${streamingPills?`<div class="platform-row">${streamingPills}</div>`:''}
+        ${!ytBtn&&!imdbBtn&&!streamingPills?`<span style="font-size:.75rem;color:var(--muted)">Sin links aún</span>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══ DISCOVERIES ═══════════════════════════════════════════
+let discFilter='all';
+function switchDisc(f){
+  discFilter=f;
+  ['all','song','movie'].forEach(x=>document.getElementById('dt'+x.charAt(0).toUpperCase()+x.slice(1)).classList.toggle('active',x===f));
+  renderDiscs();
+}
+function toggleDiscType(){
+  const t=document.getElementById('dType').value;
+  document.getElementById('dArtistLabel').textContent=t==='song'?'Artista / Álbum':'Director / Actores';
+  document.getElementById('dArtist').placeholder=t==='song'?'ej. Coldplay — Yellow':'ej. Christopher Nolan';
+  const pSel=document.getElementById('dPlatform');
+  if(t==='song'){
+    pSel.innerHTML=`<option value="spotify">Spotify</option><option value="youtube">YouTube</option>`;
+  } else {
+    pSel.innerHTML=`<option value="youtube">YouTube (trailer)</option><option value="netflix">Netflix</option><option value="hbo">HBO / Max</option><option value="disney">Disney+</option><option value="prime">Prime Video</option>`;
+  }
+  updateDiscLinkPlaceholder();
+}
+function updateDiscLinkPlaceholder(){
+  const placeholders={spotify:'https://open.spotify.com/...',youtube:'https://youtube.com/...',netflix:'https://netflix.com/...',hbo:'https://max.com/...',disney:'https://disneyplus.com/...',prime:'https://primevideo.com/...'};
+  document.getElementById('dLink').placeholder=placeholders[document.getElementById('dPlatform').value]||'https://...';
+}
+function openDiscSheet(idx=null){
+  editDiscIdx=idx;
+  const d=idx!==null?discs[idx]:{};
+  document.getElementById('discSheetTitle').textContent=idx!==null?'✏️ Editar descubrimiento':'✨ Nuevo descubrimiento';
+  document.getElementById('dType').value=d.type||'song';
+  toggleDiscType();
+  document.getElementById('dTitle').value=d.title||'';
+  document.getElementById('dArtist').value=d.artist||'';
+  document.getElementById('dWeek').value=d.week||'Semana 1';
+  document.getElementById('dNote').value=d.note||'';
+  if(d.platform) document.getElementById('dPlatform').value=d.platform;
+  document.getElementById('dLink').value=d.link||'';
+  updateDiscLinkPlaceholder();
+  document.getElementById('discOverlay').classList.add('open');
+}
+function saveDisc(){
+  const d={
+    type:document.getElementById('dType').value,
+    title:document.getElementById('dTitle').value.trim(),
+    artist:document.getElementById('dArtist').value.trim(),
+    week:document.getElementById('dWeek').value,
+    note:document.getElementById('dNote').value.trim(),
+    platform:document.getElementById('dPlatform').value,
+    link:document.getElementById('dLink').value.trim(),
+    date:new Date().toLocaleDateString('es-ES',{day:'numeric',month:'short'})
+  };
+  if(!d.title){alert('Por favor escribe el título.');return;}
+  if(editDiscIdx!==null) discs[editDiscIdx]=d;
+  else discs.push(d);
+  save('reto30discs',discs);
+  closeSheet('discOverlay');
+  renderDiscs();
+}
+function deleteDisc(idx){
+  if(!confirm('¿Eliminar este descubrimiento?'))return;
+  discs.splice(idx,1);save('reto30discs',discs);renderDiscs();
+}
+function renderDiscs(){
+  const el=document.getElementById('discList');
+  const filtered=discs.filter(d=>discFilter==='all'||d.type===discFilter);
+  if(!filtered.length){
+    el.innerHTML=`<div class="empty-state"><div class="big">${discFilter==='movie'?'🎬':discFilter==='song'?'🎵':'✨'}</div><p>Aún no tienes descubrimientos aquí.<br>¡Toca <b>+ Agregar</b> para guardar el primero!</p></div>`;
+    return;
+  }
+  el.innerHTML=filtered.map((d)=>{
+    const realIdx=discs.indexOf(d);
+    const p=d.platform||'spotify';
+    const pc=PLATFORM_CONFIG[p]||PLATFORM_CONFIG.spotify;
+    const pill=d.link?`<a href="${d.link}" target="_blank" class="platform-pill ${pc.cls}" style="margin-top:8px;">${pc.svg} ${pc.label}</a>`:'';
+    return `
+    <div class="disc-item">
+      <div class="disc-icon">${d.type==='song'?'🎵':'🎬'}</div>
+      <div class="disc-content">
+        <div class="disc-title">${d.title}</div>
+        <div class="disc-meta">${d.artist||''}${d.artist&&d.date?' · ':''}${d.date||''}</div>
+        <span class="week-badge">${d.week}</span>
+        ${d.note?`<div class="disc-note">"${d.note}"</div>`:''}
+        ${pill}
+      </div>
+      <div class="disc-actions">
+        <button class="icon-btn" onclick="openDiscSheet(${realIdx})">✏️</button>
+        <button class="icon-btn del" onclick="deleteDisc(${realIdx})">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══ CLOSE SHEETS ══════════════════════════════════════════
+function closeSheet(id){
+  if(id==='dayOverlay'){autoSave();currentDay=null;renderCal();}
+  document.getElementById(id).classList.remove('open');
+}
+['dayOverlay','movieOverlay','discOverlay'].forEach(id=>{
+  document.getElementById(id).addEventListener('click',e=>{if(e.target===document.getElementById(id))closeSheet(id);});
+});
+
+// ══ INIT ══════════════════════════════════════════════════
+renderProgress();
+renderCal();
+</script>
+</body>
+</html>
